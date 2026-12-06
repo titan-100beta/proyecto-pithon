@@ -1,0 +1,142 @@
+#yider andres gutierrez castilo
+#grpo:803
+#programa :ingenieria de sistemas 
+#fundamentos de programacion
+# Menu del Restaurante El Castillo
+# Los productos se guardan como: nombre, categoria y precio base.
+PRODUCTOS = [
+    ["Cazuela de mariscos", "Plato fuerte", 30000],
+    ["Pasta Alfredo", "Plato fuerte", 28000],
+    ["Ensalada Cesar", "Entrada", 13000],
+    ["Sopa del dia", "Entrada", 10000],
+    ["Limonada", "Bebida", 7000],
+    ["Avena", "Bebida", 6000],
+    ["Cheesecake", "Postre", 12000],
+]
+
+NOMBRE_RESTAURANTE = "RESTAURANTE EL CASTILLO"
+CATEGORIA_PROMOCION = "Plato fuerte"
+UMBRAL_DESCUENTO = 25000
+PORCENTAJE_DESCUENTO = 0.15
+
+
+def formato_pesos(valor):
+    """Convierte un numero a pesos con separador de miles."""
+    return f"${valor:,.0f}".replace(",", ".")
+
+
+def calcular_precio_final(categoria, precio_base):
+    """Aplica el descuento si el producto cumple las condiciones."""
+    if categoria == CATEGORIA_PROMOCION and precio_base > UMBRAL_DESCUENTO:
+        precio_final = round(precio_base * (1 - PORCENTAJE_DESCUENTO))
+    else:
+        precio_final = precio_base
+
+    return precio_final
+
+
+def mostrar_menu():
+    """Muestra los productos disponibles."""
+    print("\nMENU")
+    print("-" * 55)
+
+    for numero, producto in enumerate(PRODUCTOS, start=1):
+        nombre, categoria, precio = producto
+        print(
+            f"{numero}. {nombre:<25} "
+            f"{categoria:<15} {formato_pesos(precio)}"
+        )
+
+    print("0. Terminar pedido")
+    print("-" * 55)
+
+
+def imprimir_factura(pedido):
+    """Imprime el ticket con productos, descuentos y total."""
+    subtotal = 0
+    total_descuentos = 0
+    total_pagar = 0
+
+    print("\n" + "=" * 55)
+    print(NOMBRE_RESTAURANTE.center(55))
+    print("FACTURA DE VENTA".center(55))
+    print("=" * 55)
+    print(f"{'CANT.':<7}{'PRODUCTO':<25}{'VALOR':>11}{'DESC.':>10}")
+    print("-" * 55)
+
+    for producto in pedido:
+        nombre, cantidad, precio_base, precio_final = producto
+
+        valor_base = precio_base * cantidad
+        valor_final = precio_final * cantidad
+        descuento = valor_base - valor_final
+
+        subtotal += valor_base
+        total_descuentos += descuento
+        total_pagar += valor_final
+
+        print(f"{cantidad:<7}{nombre:<25}")
+        print(
+            f"{'':<32}{formato_pesos(valor_base):>11}"
+            f"{formato_pesos(descuento):>10}"
+        )
+
+    print("-" * 55)
+    print(f"{'Subtotal:':>42} {formato_pesos(subtotal):>11}")
+    print(f"{'Descuentos:':>42} {formato_pesos(total_descuentos):>11}")
+    print(f"{'TOTAL A PAGAR:':>42} {formato_pesos(total_pagar):>11}")
+    print("=" * 55)
+    print(NOMBRE_RESTAURANTE.center(55))
+    print("Vuelve pronto, ten un lindo dia".center(55))
+    print("=" * 55)
+
+
+def main():
+    """Controla la seleccion de productos y la impresion de la factura."""
+    pedido = []
+
+    print(NOMBRE_RESTAURANTE.center(55))
+    print("Bienvenido. Selecciona los productos de tu pedido.")
+
+    while True:
+        mostrar_menu()
+
+        try:
+            opcion = int(input("Escribe el numero del producto: "))
+        except ValueError:
+            print("Por favor, escribe un numero valido.")
+            continue
+
+        if opcion == 0:
+            if len(pedido) == 0:
+                print("Agrega al menos un producto antes de terminar.")
+                continue
+            break
+
+        if opcion < 1 or opcion > len(PRODUCTOS):
+            print("Esa opcion no existe. Intenta de nuevo.")
+            continue
+
+        try:
+            cantidad = int(input("¿Cuantas unidades deseas?: "))
+        except ValueError:
+            print("La cantidad debe ser un numero entero.")
+            continue
+
+        if cantidad <= 0:
+            print("La cantidad debe ser mayor que cero.")
+            continue
+
+        producto_elegido = PRODUCTOS[opcion - 1]
+        nombre, categoria, precio_base = producto_elegido
+        precio_final = calcular_precio_final(categoria, precio_base)
+
+        pedido.append([nombre, cantidad, precio_base, precio_final])
+        print(f"Agregaste {cantidad} unidad(es) de {nombre}.")
+
+    imprimir_factura(pedido)
+
+
+# Inicia el programa
+if __name__ == "__main__":
+    main()
